@@ -8,6 +8,7 @@
 Esse projeto foi desenvolvido com o propósito de analisar uma base de dados que contém registros históricos das vendas de uma empresa do setor de móveis para o varejo. Para isso, utilizei de algumas abordagens e automatização para tratar os dados e *subi-los* para este repositório. Além disso, construi uma visualização utilizando o Power BI que contem diversas maneiras de englobar esse contexto e extrair as informações mais pertinentes. <br>
 **Explorando os Dados**: Nessa parte, li os dados, renomeei colunas e tratei as variáveis que mais precisavam de transformações. Além disso, salvei os dados tratados em um novo arquivo com o tipo CSV; <br>
 **Automatizando**: Após realizar a exploração dos dados, resgatei as necessidades dos dados para criar Scripts afim de automatizar as operações em formato de funções, dentro de uma Classe. Após isso, subi os arquivos para este repositório com a mesma abordagem; <br>
+**Modelagem**: Estruturei os dados em um modelo estrela, com tabelas fato e dimensão (clientes, produtos, localidade, pedidos e calendário), chaves substitutas e medidas DAX para análises como YTD, comparação entre anos e variação mensal; <br>
 **Dashboard**: Esse relatório possui quatro visões bem definidas: a visão geral de vendas, a visão de produto, a visão de cliente, e a visão das vendas ao longo do tempo. <br>
 *Abaixo detalhei cada uma dessas etapas, além da visualização das telas construídas.*
 
@@ -70,6 +71,27 @@ Para automatizar todo esse processo, criei os [![Gráfico](https://img.shields.i
 - scripts/processamento_dados.py: Cria a classe Dados, onde contém as funções de leitura, renomeação de colunas, transformações de tipos, e salvamento. Todas essas funções foram baseadas nas utilizadas no arquivo de exploração; <br>
 - scripts/stores_sales_forecasting.py: Lê os dados, renomeia as colunas, atualiza os tipos numéricos e de data e salva em CSV, utilizando as funções criadas a partir da classe Dados; <br>
 - scripts/manipula_repo.py: Esse script tem como objetivo criar um repositório no GitHub para adicionar as informações desejadas. Nele, adicionei os arquivos descritos até então.
+## Modelagem 🧱
+<img width="1025" height="727" alt="image" src="https://github.com/user-attachments/assets/df551270-e81c-40fc-8f82-fe66ba01bad4" />
+Nessa etapa, estruturei os dados em um modelo estrela, com tabelas fato e dimensão (clientes, produtos, localidade, pedidos e calendário), chaves substitutas e medidas DAX para análises como YTD, comparação entre anos e variação mensal. 
+<br>
+
+Tabela fato
+- fVendas: só chaves e métricas (venda, quantidade, desconto e lucro)
+  
+Tabelas dimensão
+- dCliente: nome e segmento
+- dProduto: categoria, sub-categoria e nome
+- dLocalidade: país, estado, cidade, região e código postal
+- dPedido: código do pedido, modo de envio e datas
+- dTempo: calendário completo (ano, trimestre, mês, dia da semana)
+<br>
+Algumas decisões interessantes que tomei foi com relação as Chaves substitutas (surrogate keys): criei chaves numéricas sequenciais nas dimensões, em vez de depender dos IDs do sistema de origem. Isso protege o modelo de mudanças na fonte e deixa os relacionamentos mais leves. <br>
+Além disso, fiz uma nova tabela Calendário gerado dinamicamente: a dTempo é construída em Power Query a partir da menor e da maior data da base, então se adapta sozinha quando entram dados novos. A chave de data usa o formato AAAAMMDD. <br>
+Também estruturei uma dimensão de papel duplo (role-playing): a data do pedido e a data de envio apontam para a mesma dTempo. Um relacionamento fica ativo e o outro inativo, ativado só quando necessário com USERELATIONSHIP. <br>
+Também gerei uma Query base intermediária: para evitar referência cíclica, mantive uma query base com o carregamento desativado. Todas as dimensões e a fato partem dela, e ela não pesa no modelo final. <br>
+Após toda essa modelagem, criei as medidas nas vertentes de Cliente, Cores, Gráficos, Pedidos, Produtos, Ranking, Temporais de Ano e Mês, e Vendas. Convido-o a verificar todos os códigos DAX no arquivo principal do Dashboard disponível nesse repositório ou no link a seguir.
+
 ## Dashboard 📊 [![Gráfico](https://img.shields.io/badge/Link-blue?style=flat&logo=bar-chart&logoColor=pink)](https://github.com/MillenaThalyne/stores_sales_forecasting/blob/main/sales_forecasting.pbix)                     
 Para se ter uma análise mais dinâmica, construi esse relatório na plataforma do Power Bi, dividido em quatro telas: Sales Overview, Product Performance, Customer Behavior, e Time Analysis.
 ### Capa
